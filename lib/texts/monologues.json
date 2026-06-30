@@ -1,0 +1,23 @@
+{
+  "_comment": "TODO: replace with real curated public-domain monologue/text snippets. This file is the SINGLE source of truth for the custom-text library — add/replace entries here and nothing else needs to change. Keep snippets short (a paragraph or two) and public-domain only.",
+  "snippets": [
+    {
+      "id": "placeholder-1",
+      "title": "Placeholder — Short Monologue A",
+      "source": "TODO: attribution",
+      "text": "TODO replace with real curated text. This is a placeholder snippet used only so the custom-text mode renders something during development. Swap it for an actual short public-domain monologue before launch."
+    },
+    {
+      "id": "placeholder-2",
+      "title": "Placeholder — Short Monologue B",
+      "source": "TODO: attribution",
+      "text": "TODO replace with real curated text. Another placeholder paragraph so the picker shows more than one option. Real entries should be a single tight paragraph that reads well when typed at speed."
+    },
+    {
+      "id": "placeholder-3",
+      "title": "Placeholder — Short Monologue C",
+      "source": "TODO: attribution",
+      "text": "TODO replace with real curated text. A third placeholder so the library demonstrates scrolling and selection. Remember to confirm each piece is genuinely public domain before adding it here."
+    }
+  ]
+}

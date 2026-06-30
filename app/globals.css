@@ -1,26 +1,97 @@
 @import "tailwindcss";
 
+/*
+  TypeDancing design tokens.
+  Direction: cream/off-white paper, near-black ink, electric-blue + hot-pink used
+  SPARINGLY as accents (active states, timer ring, tags). Display sans for headlines,
+  monospace for UI labels/stats/data. Indie/personal-project poster energy.
+*/
+@theme {
+  --color-cream: #faf4e8;
+  --color-cream-deep: #f1e8d4;
+  --color-ink: #16140f;
+  --color-ink-soft: #4a463c;
+  --color-ink-faint: #8c887c;
+  --color-electric: #1f4dff;
+  --color-hotpink: #ff2d7e;
+  --color-good: #1f8f5f;
+
+  /* UI typography (NOT the selectable typing-test fonts) */
+  --font-display: var(--font-display), "Space Grotesk", system-ui, sans-serif;
+  --font-ui: var(--font-ui-mono), ui-monospace, "Space Mono", monospace;
+
+  /* 6 selectable typing-test fonts — swappable later, see lib/fonts.ts */
+  --font-type-sans: var(--font-type-sans), system-ui, sans-serif;
+  --font-type-serif: var(--font-type-serif), Georgia, serif;
+  --font-type-mono: var(--font-type-mono), ui-monospace, monospace;
+  --font-type-slab: var(--font-type-slab), Rockwell, serif;
+  --font-type-hand: var(--font-type-hand), cursive;
+  --font-type-cond: var(--font-type-cond), "Arial Narrow", sans-serif;
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html,
+body {
+  background-color: var(--color-cream);
+  color: var(--color-ink);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-ui);
+  /* faint paper dot-grid */
+  background-image: radial-gradient(
+    rgba(22, 20, 15, 0.045) 1px,
+    transparent 1px
+  );
+  background-size: 22px 22px;
+}
+
+/* Thin-outline card, the workhorse container of the whole UI */
+@utility card {
+  background-color: var(--color-cream);
+  border: 1.5px solid var(--color-ink);
+  border-radius: 0.75rem;
+}
+
+/* small uppercase mono label */
+@utility eyebrow {
+  font-family: var(--font-ui);
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-size: 0.7rem;
+}
+
+/* Vinyl spin animation for the now-playing record */
+@keyframes vinyl-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.vinyl-spinning {
+  animation: vinyl-spin 4s linear infinite;
+}
+
+/* caret blink for the typing area */
+@keyframes caret-blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+
+.caret-blink {
+  animation: caret-blink 1s step-end infinite;
+}
+
+/* hand-drawn rotated sticky tag */
+.sticky-tag {
+  display: inline-block;
+  transform: rotate(-3deg);
 }
