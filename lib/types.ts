@@ -6,7 +6,8 @@ export type ModeId =
   | "time-180"
   | "time-300"
   | "practice"
-  | "custom";
+  | "custom"
+  | "lyrics";
 
 export interface TestResult {
   wpm: number;

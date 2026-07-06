@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import ConnectSpotify from "@/components/ConnectSpotify";
 import ModeSelector from "@/components/ModeSelector";
@@ -10,6 +10,7 @@ import VinylPlayer from "@/components/VinylPlayer";
 import TypingTest from "@/components/TypingTest";
 import ResultPanel from "@/components/ResultPanel";
 import CustomTextPicker from "@/components/CustomTextPicker";
+import LyricsPanel, { type LyricsStatus } from "@/components/LyricsPanel";
 import Toast, { type ToastData } from "@/components/Toast";
 import { appUrl } from "@/lib/config";
 import { getMode } from "@/lib/modes";
@@ -28,6 +29,8 @@ export default function Home() {
 
   const [text, setText] = useState("");
   const [customText, setCustomText] = useState("");
+  const [lyricsText, setLyricsText] = useState("");
+  const [lyricsStatus, setLyricsStatus] = useState<LyricsStatus>("idle");
   const [runKey, setRunKey] = useState(0);
   const [result, setResult] = useState<TestResult | null>(null);
   const [toast, setToast] = useState<ToastData | null>(null);
@@ -41,10 +44,60 @@ export default function Home() {
       const def = getMode(m);
       if (def.kind === "timed") return makeWordStream();
       if (def.kind === "practice") return makePracticeSnippet();
+      if (def.kind === "lyrics") return ""; // populated by the lyrics fetch effect
       return customText; // custom: empty until the user picks/pastes
     },
     [customText],
   );
+
+  // Guards against out-of-order lyric responses: if the user switches songs while
+  // a fetch is in flight, only the latest request's result is applied.
+  const lyricReqRef = useRef(0);
+
+  // Fetch lyrics for the chosen track (LRCLIB, server-proxied). Flatten line breaks
+  // to spaces so the text can be typed without needing Enter.
+  const fetchLyrics = useCallback(async (track: SpotifyTrack | null) => {
+    const reqId = ++lyricReqRef.current;
+    if (!track) {
+      setLyricsStatus("idle");
+      setText("");
+      return;
+    }
+    setLyricsStatus("loading");
+    setText("");
+    setResult(null);
+    try {
+      const res = await fetch(
+        appUrl(
+          `/api/lyrics?artist=${encodeURIComponent(track.artists)}&title=${encodeURIComponent(track.name)}`,
+        ),
+      );
+      const data = await res.json();
+      if (lyricReqRef.current !== reqId) return; // superseded by a newer selection
+      if (data.found && data.lyrics) {
+        const flat = String(data.lyrics).replace(/\s+/g, " ").trim();
+        setLyricsText(flat);
+        setText(flat);
+        setLyricsStatus("found");
+        setRunKey((k) => k + 1);
+      } else {
+        setLyricsStatus("notfound");
+        setText("");
+      }
+    } catch {
+      if (lyricReqRef.current !== reqId) return;
+      setLyricsStatus("notfound");
+      setText("");
+    }
+  }, []);
+
+  const useLyricsPaste = (t: string) => {
+    setLyricsText(t);
+    setText(t);
+    setLyricsStatus("found");
+    setResult(null);
+    setRunKey((k) => k + 1);
+  };
 
   // Reset the active text whenever the mode changes.
   useEffect(() => {
@@ -53,6 +106,13 @@ export default function Home() {
     setRunKey((k) => k + 1);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode]);
+
+  // In lyrics mode, (re)fetch whenever the selected track changes.
+  useEffect(() => {
+    if (modeDef.kind !== "lyrics") return;
+    fetchLyrics(selectedTrack);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [modeDef.kind, selectedTrack]);
 
   const loadTracks = useCallback(async () => {
     setTracksLoading(true);
@@ -118,11 +178,15 @@ export default function Home() {
     });
   };
 
-  const regen = useCallback(() => setText(buildText(mode)), [buildText, mode]);
+  // On restart, lyrics/custom keep the same passage; timed/practice get fresh text.
+  const regen = useCallback(
+    () => setText(modeDef.kind === "lyrics" ? lyricsText : buildText(mode)),
+    [modeDef.kind, lyricsText, buildText, mode],
+  );
 
   const goAgain = () => {
     setResult(null);
-    setText(buildText(mode));
+    setText(modeDef.kind === "lyrics" ? lyricsText : buildText(mode));
     setRunKey((k) => k + 1);
   };
 
@@ -175,6 +239,16 @@ export default function Home() {
             </div>
           )}
 
+          {modeDef.kind === "lyrics" && (
+            <LyricsPanel
+              track={selectedTrack}
+              status={lyricsStatus}
+              connected={!!session?.connected}
+              onRetry={() => fetchLyrics(selectedTrack)}
+              onPaste={useLyricsPaste}
+            />
+          )}
+
           {result ? (
             <ResultPanel
               result={result}
@@ -191,7 +265,7 @@ export default function Home() {
               onComplete={handleComplete}
               onRestart={regen}
             />
-          ) : (
+          ) : modeDef.kind === "lyrics" ? null : (
             <div className="card p-6 text-sm text-ink-faint">
               Pick a curated snippet or paste your own text above to begin.
             </div>

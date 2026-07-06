@@ -5,9 +5,9 @@ export interface ModeDef {
   label: string;
   /** Short blurb shown under the label. */
   blurb: string;
-  /** Timed duration in seconds; null for non-timed (practice / custom). */
+  /** Timed duration in seconds; null for non-timed (practice / custom / lyrics). */
   seconds: number | null;
-  kind: "timed" | "practice" | "custom";
+  kind: "timed" | "practice" | "custom" | "lyrics";
 }
 
 export const MODES: ModeDef[] = [
@@ -28,6 +28,13 @@ export const MODES: ModeDef[] = [
     blurb: "curated monologue or paste your own",
     seconds: null,
     kind: "custom",
+  },
+  {
+    id: "lyrics",
+    label: "Song lyrics",
+    blurb: "type the words to your picked track",
+    seconds: null,
+    kind: "lyrics",
   },
 ];
 

@@ -15,6 +15,8 @@ const nextConfig: NextConfig = {
     root: dirname(fileURLToPath(import.meta.url)),
   },
   // Spotify tracks are loaded via <iframe> embeds; no remote image optimization needed.
+  // Allow the dev server to serve resources when opened at the loopback origin.
+  allowedDevOrigins: ["127.0.0.1"],
 };
 
 export default nextConfig;
