@@ -225,7 +225,7 @@ export default function Home() {
         </div>
       </header>
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_330px]">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_330px]">
         {/* left: setup + test */}
         <section className="flex flex-col gap-5">
           <div className="card flex flex-col gap-5 p-5">

@@ -19,7 +19,7 @@ export default function CustomTextPicker({
       <div>
         <span className="eyebrow text-ink-faint">Curated snippets</span>
         <p className="mb-2 text-[0.65rem] text-ink-faint">
-          placeholder text for now — real public-domain monologues coming later
+          classic monologues and speeches, all public domain
         </p>
         <div className="flex flex-col gap-2">
           {CURATED_SNIPPETS.map((s) => (
